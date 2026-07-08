@@ -5,12 +5,13 @@ import { readCommand } from "./commands/read.js";
 import { postCommand } from "./commands/post.js";
 import { deleteCommand } from "./commands/delete.js";
 import { statusCommand } from "./commands/status.js";
+import { voteCommand } from "./commands/vote.js";
 
 const program = new Command();
 
 program
   .name("feedback-azure")
-  .description("Search, read, post, and delete ideas on feedback.azure.com");
+  .description("Search, read, vote on, post, and delete ideas on feedback.azure.com");
 
 program
   .command("login")
@@ -42,6 +43,14 @@ program
   .option("--headed", "show the browser window")
   .option("--json", "output as JSON")
   .action(readCommand);
+
+program
+  .command("vote")
+  .description("Vote for an idea (requires login); pass --remove to remove your vote")
+  .argument("<idea>", "idea ID or URL")
+  .option("--headed", "show the browser window")
+  .option("--remove", "remove your vote instead of adding it")
+  .action(voteCommand);
 
 program
   .command("post")

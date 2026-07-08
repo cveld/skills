@@ -51,6 +51,16 @@ input can't be matched via a `form input[type=...]` selector — it's matched by
 placeholder/label text instead (see `fillTitle` in
 `scripts/src/commands/post.ts`).
 
+## `checkSession` reports "not rendered" on an idea-detail page even when signed in
+
+The header's "Sign out"/"New idea" text (the original positive signed-in signals in
+`scripts/src/browser.ts`) only renders on some pages. An idea-detail page instead
+shows just an avatar button with `aria-label="Account Menu"` — no text mentioning
+sign-out or new ideas. `checkSession` now also treats that "Account Menu" button as a
+positive signed-in signal; if this breaks again, dump the header's buttons (tag,
+role, aria-label, className) via `page.evaluate` to find what actually renders there
+before touching the selector.
+
 ## Two "Delete" buttons after clicking Delete
 
 Clicking "Delete" on an idea page opens a confirmation dialog rendered as a

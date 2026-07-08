@@ -1,6 +1,6 @@
 ---
 name: feedback-azure-cli
-description: Search, read, post, and delete feature-request ideas on feedback.azure.com, the Microsoft feedback portal (Dynamics 365 community / Power Pages) used for Azure, Entra, and other Microsoft product forums. Use when the user wants to check whether a feature request already exists on feedback.azure.com, read an idea's votes/status/comments, or submit a new idea to a Microsoft feedback forum. The portal renders client-side and requires interactive Microsoft sign-in to post, so it cannot be reached with plain HTTP requests — this skill drives it with a bundled Playwright CLI.
+description: Search, read, vote on, post, and delete feature-request ideas on feedback.azure.com, the Microsoft feedback portal (Dynamics 365 community / Power Pages) used for Azure, Entra, and other Microsoft product forums. Use when the user wants to check whether a feature request already exists on feedback.azure.com, read an idea's votes/status/comments, upvote an existing idea, or submit a new idea to a Microsoft feedback forum. The portal renders client-side and requires interactive Microsoft sign-in to post or vote, so it cannot be reached with plain HTTP requests — this skill drives it with a bundled Playwright CLI.
 license: MIT
 compatibility: Requires Node.js and Playwright (chromium). Reading/searching works anonymously; posting or deleting requires one interactive Microsoft sign-in (the `login` command opens a real browser window).
 metadata:
@@ -9,10 +9,10 @@ metadata:
 
 # feedback.azure.com CLI
 
-A TypeScript/Playwright CLI (bundled in `scripts/`) that searches, reads, posts, and
-deletes ideas on [feedback.azure.com](https://feedback.azure.com). Use it instead of
-trying to fetch or scrape the site directly — it is a client-side Dynamics 365
-community app; a plain HTTP request gets an empty "you're offline" shell.
+A TypeScript/Playwright CLI (bundled in `scripts/`) that searches, reads, votes on,
+posts, and deletes ideas on [feedback.azure.com](https://feedback.azure.com). Use it
+instead of trying to fetch or scrape the site directly — it is a client-side Dynamics
+365 community app; a plain HTTP request gets an empty "you're offline" shell.
 
 ## Setup (once per machine)
 
@@ -40,9 +40,18 @@ npm run cli -- search "<query>" --forum <id>            # anonymous; --json or -
 npm run cli -- read <idea-url-or-id>                     # anonymous; --json for machine output
 npm run cli -- login                                     # interactive Microsoft sign-in; persists session in scripts/.auth/
 npm run cli -- status --forum <id>                       # checks whether the saved session is still valid
+npm run cli -- vote <idea-url-or-id>                     # requires login; --remove to remove your vote
 npm run cli -- post --forum <id> --title "..." --body-file idea.md --headed --dry-run
 npm run cli -- delete <idea-url-or-id>                   # irreversible; requires login
 ```
+
+## Voting
+
+`vote <idea>` requires login. The portal exposes voting as a single toggle button, so
+the command checks your current vote state first and only clicks when it doesn't
+already match what was asked — running `vote` twice is safe and reports "Already
+voted", it will not silently remove your vote. Pass `--remove` to explicitly remove
+your vote instead.
 
 ## Workflow for posting an idea
 

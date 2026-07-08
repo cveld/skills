@@ -40,9 +40,11 @@ export interface SessionStatus {
 /**
  * Inspect the current page's header to decide whether the session is valid.
  * Uses both a negative signal (a "Sign in" link means anonymous) and positive
- * ones (a "Sign out"/account control or the "New idea" button, which the portal
- * only shows to signed-in users) so we can tell "signed out" apart from "the
- * page never rendered" (offline shell / DOM change).
+ * ones (a "Sign out"/account control, the "New idea" button, or the header's
+ * "Account Menu" avatar button — which the portal only shows to signed-in
+ * users) so we can tell "signed out" apart from "the page never rendered"
+ * (offline shell / DOM change). Idea-detail pages render only the avatar, not
+ * "Sign out"/"New idea" text, so all three positive signals matter.
  */
 export async function checkSession(page: Page): Promise<SessionStatus> {
   try {
@@ -59,8 +61,9 @@ export async function checkSession(page: Page): Promise<SessionStatus> {
     .locator("a, button")
     .filter({ hasText: /new idea|post a new idea|suggest a new idea/i })
     .count();
+  const accountMenu = await page.getByRole("button", { name: "Account Menu" }).count();
 
-  const rendered = signIn > 0 || signOut > 0 || newIdea > 0;
+  const rendered = signIn > 0 || signOut > 0 || newIdea > 0 || accountMenu > 0;
   return { rendered, signedIn: rendered && signIn === 0 };
 }
 
